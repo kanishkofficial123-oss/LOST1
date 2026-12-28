@@ -3,6 +3,7 @@ import { GameManager } from './engine/GameManager.js';
 import { InputManager } from './engine/InputManager.js';
 import { Player } from './entities/Player.js';
 import { AlignmentIndicators } from './ui/AlignmentIndicators.js';
+import { GameOverOverlay } from './ui/GameOverOverlay.js';
 import { LevelCompleteOverlay } from './ui/LevelCompleteOverlay.js';
 import { TutorialOverlay } from './ui/TutorialOverlay.js';
 import { AtmosphericFog } from './world/AtmosphericFog.js';
@@ -55,12 +56,28 @@ let vaultPassage = null;
 let levelObjects = [];
 let timedSwitches = [];
 let respawnPoint = { x: 64, y: 364 };
+let lives = 3;
 
 const setRespawn = (x, y) => {
   respawnPoint = { x, y };
 };
 
+const gameOverOverlay = gameManager.addObject(
+  new GameOverOverlay({
+    onRetry: () => {
+      gameOverOverlay.hide();
+      loadLevel(currentLevel);
+    },
+  })
+);
+
 const respawnPlayer = () => {
+  lives -= 1;
+  if (lives <= 0) {
+    player.active = false;
+    gameOverOverlay.show();
+    return;
+  }
   player.x = respawnPoint.x;
   player.y = respawnPoint.y;
   player.vx = 0;
@@ -96,6 +113,7 @@ function loadLevel(levelNumber) {
   selectedTrackIndex = 0;
 
   player.active = true;
+  lives = 3;
   respawnPoint = { x: 64, y: 364 };
   player.x = respawnPoint.x;
   player.y = respawnPoint.y;
