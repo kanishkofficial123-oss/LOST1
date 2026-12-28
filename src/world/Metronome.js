@@ -8,10 +8,14 @@ export class Metronome extends GameObject {
    * @param {object} [options]
    * @param {number} [options.x=480]
    * @param {number} [options.y=36]
+   * @param {string} [options.label='']
+   * @param {number} [options.baseBpm=90]
    */
-  constructor({ x = 480, y = 36 } = {}) {
+  constructor({ x = 480, y = 36, label = '', baseBpm = 90 } = {}) {
     super({ x, y, width: 120, height: 48, zIndex: 25 });
-    this.bpm = 78;
+    this.label = label;
+    this.baseBpm = baseBpm;
+    this.bpm = baseBpm - 12;
     this.beatPhase = 0; // 0..1 per beat
     this.beatCount = 0;
     this.beatFlash = 0;
@@ -23,11 +27,11 @@ export class Metronome extends GameObject {
       // Mechanism remains dormant until every required weight is aligned
       this.beatPhase = 0;
       this.beatFlash = 0;
-      this.bpm = 78 + Math.sin(context.elapsedTime * 0.45) * 22;
+      this.bpm = this.baseBpm - 12 + Math.sin(context.elapsedTime * 0.45) * 22;
       return;
     }
 
-    this.bpm += (90 - this.bpm) * Math.min(1, 4 * dt);
+    this.bpm += (this.baseBpm - this.bpm) * Math.min(1, 4 * dt);
     const beatsPerSecond = this.bpm / 60;
     this.beatPhase += beatsPerSecond * dt;
 
@@ -88,7 +92,8 @@ export class Metronome extends GameObject {
 
     ctx.fillStyle = accent;
     ctx.font = '600 9px system-ui, sans-serif';
-    ctx.fillText(isSynchronized ? 'ACTIVE' : 'LOCKED', x + 6, y + 12);
+    const statusText = this.label ? `${this.label} • ${isSynchronized ? 'ACTIVE' : 'LOCKED'}` : isSynchronized ? 'ACTIVE' : 'LOCKED';
+    ctx.fillText(statusText, x + 6, y + 12);
     ctx.restore();
   }
 }

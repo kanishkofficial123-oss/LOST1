@@ -55,6 +55,7 @@ let tracks = [];
 let vaultPassage = null;
 let levelObjects = [];
 let timedSwitches = [];
+let lowerMetronome = null;
 let respawnPoint = { x: 64, y: 364 };
 let lives = 3;
 
@@ -110,6 +111,9 @@ function loadLevel(levelNumber) {
   levelObjects = [];
   tracks = [];
   timedSwitches = [];
+  lowerMetronome = null;
+  metronome.x = 480;
+  metronome.label = '';
   selectedTrackIndex = 0;
 
   player.active = true;
@@ -231,6 +235,12 @@ function loadLevel(levelNumber) {
 
     levelObjects.push(gameManager.addObject(new IndustrialMachinery()));
 
+    metronome.x = 320;
+    metronome.label = 'UPPER';
+    metronome.baseBpm = 84;
+    lowerMetronome = gameManager.addObject(new Metronome({ x: 640, y: 36, label: 'LOWER', baseBpm: 96 }));
+    levelObjects.push(lowerMetronome);
+
     tracks = [
       gameManager.addObject(new PendulumTrack({ x: 90, y: 125, length: 200, targetX: 220, initialWeightX: 130, tolerance: 6, selected: true })),
       gameManager.addObject(new PendulumTrack({ x: 380, y: 155, length: 200, targetX: 480, initialWeightX: 420, tolerance: 6 })),
@@ -239,25 +249,25 @@ function loadLevel(levelNumber) {
 
     levelObjects.push(
       ...tracks,
-      // Upper Lane
+      // Upper Lane (driven by Upper Metronome)
       gameManager.addObject(new Platform({ x: 60, y: 225, width: 120 })),
       gameManager.addObject(new MovingPlatform({ x: 210, y: 220, width: 120, rangeX: 35, rangeY: 16, pattern: 'sine', track: tracks[0], metronome })),
-      // Lower Lane
+      // Lower Lane (driven by Lower Metronome)
       gameManager.addObject(new Platform({ x: 60, y: 350, width: 120 })),
-      gameManager.addObject(new MovingPlatform({ x: 210, y: 345, width: 120, rangeX: 35, rangeY: 18, pattern: 'linear', track: tracks[0], metronome })),
+      gameManager.addObject(new MovingPlatform({ x: 210, y: 345, width: 120, rangeX: 35, rangeY: 18, pattern: 'linear', track: tracks[1], metronome: lowerMetronome })),
       // Central Control Area connecting both lanes
       gameManager.addObject(new Platform({ x: 405, y: 280, width: 150 })),
       gameManager.addObject(new Checkpoint({ x: 468, y: 240, player, onActivate: setRespawn })),
       // Right Split-Lane Exit
-      gameManager.addObject(new MovingPlatform({ x: 590, y: 235, width: 115, rangeY: 36, pattern: 'circular', track: tracks[1], metronome })),
-      gameManager.addObject(new MovingPlatform({ x: 740, y: 300, width: 120, rangeY: 40, pattern: 'sine', track: tracks[2], metronome })),
-      gameManager.addObject(new FrostFracture({ x: 230, width: 120, player, metronome, onHazardHit: respawnPlayer })),
-      gameManager.addObject(new FrostFracture({ x: 610, width: 120, phaseOffset: 1.5, player, metronome, onHazardHit: respawnPlayer }))
+      gameManager.addObject(new MovingPlatform({ x: 590, y: 235, width: 115, rangeY: 36, pattern: 'circular', track: tracks[1], metronome: lowerMetronome })),
+      gameManager.addObject(new MovingPlatform({ x: 740, y: 300, width: 120, rangeY: 40, pattern: 'sine', track: tracks[2], metronome: lowerMetronome })),
+      gameManager.addObject(new FrostFracture({ x: 230, width: 120, player, metronome: lowerMetronome, onHazardHit: respawnPlayer })),
+      gameManager.addObject(new FrostFracture({ x: 610, width: 120, phaseOffset: 1.5, player, metronome: lowerMetronome, onHazardHit: respawnPlayer }))
     );
 
     timedSwitches = [
       gameManager.addObject(new TimedSwitch({ x: 120, y: 195, metronome, player, onMistimed: resetTimedSwitches })),
-      gameManager.addObject(new TimedSwitch({ x: 120, y: 320, metronome, player, onMistimed: resetTimedSwitches })),
+      gameManager.addObject(new TimedSwitch({ x: 120, y: 320, metronome: lowerMetronome, player, onMistimed: resetTimedSwitches })),
     ];
     levelObjects.push(...timedSwitches);
   }
@@ -277,7 +287,12 @@ const gameLoop = new GameLoop({
       selectedTrackIndex = (selectedTrackIndex + 1) % tracks.length;
       tracks[selectedTrackIndex].selected = true;
     }
-    metronome.isSynchronized = tracks.every((t) => t.isAligned);
+    if (lowerMetronome) {
+      metronome.isSynchronized = tracks[0]?.isAligned ?? false;
+      lowerMetronome.isSynchronized = (tracks[1]?.isAligned ?? false) && (tracks[2]?.isAligned ?? false);
+    } else {
+      metronome.isSynchronized = tracks.every((t) => t.isAligned);
+    }
 
     // Check if player reached the unlocked VaultPassage
     if (
