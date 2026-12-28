@@ -17,6 +17,7 @@ export class MovingPlatform extends Platform {
    * @param {number} [options.phaseOffset=0]
    * @param {import('./PendulumTrack.js').PendulumTrack} options.track
    * @param {import('./Metronome.js').Metronome} options.metronome
+   * @param {import('./TimedSwitch.js').TimedSwitch} [options.requiresSwitch=null]
    */
   constructor({
     x,
@@ -29,6 +30,7 @@ export class MovingPlatform extends Platform {
     phaseOffset = 0,
     track,
     metronome,
+    requiresSwitch = null,
   }) {
     super({ x, y, width });
     this.originX = x;
@@ -40,6 +42,7 @@ export class MovingPlatform extends Platform {
     this.phaseOffset = phaseOffset;
     this.track = track;
     this.metronome = metronome;
+    this.requiresSwitch = requiresSwitch;
     this.phase = phaseOffset;
     this.dx = 0;
     this.dy = 0;
@@ -48,6 +51,12 @@ export class MovingPlatform extends Platform {
   update(dt) {
     const prevX = this.x;
     const prevY = this.y;
+
+    if (this.requiresSwitch && !this.requiresSwitch.isActivated) {
+      this.dx = 0;
+      this.dy = 0;
+      return;
+    }
 
     const span = this.track.maxX - this.track.minX;
     const normalized = span > 0 ? (this.track.weightX - this.track.minX) / span : 0.5;
