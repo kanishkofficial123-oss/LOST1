@@ -19,13 +19,15 @@ export class Metronome extends GameObject {
   }
 
   update(dt, context) {
-    // Continuously changing beat tempo unless synchronized
-    if (this.isSynchronized) {
-      this.bpm += (90 - this.bpm) * Math.min(1, 4 * dt);
-    } else {
+    if (!this.isSynchronized) {
+      // Mechanism remains dormant until every required weight is aligned
+      this.beatPhase = 0;
+      this.beatFlash = 0;
       this.bpm = 78 + Math.sin(context.elapsedTime * 0.45) * 22;
+      return;
     }
 
+    this.bpm += (90 - this.bpm) * Math.min(1, 4 * dt);
     const beatsPerSecond = this.bpm / 60;
     this.beatPhase += beatsPerSecond * dt;
 
@@ -86,7 +88,7 @@ export class Metronome extends GameObject {
 
     ctx.fillStyle = accent;
     ctx.font = '600 9px system-ui, sans-serif';
-    ctx.fillText(isSynchronized ? 'SYNCED' : 'DRIFTING', x + 6, y + 12);
+    ctx.fillText(isSynchronized ? 'ACTIVE' : 'LOCKED', x + 6, y + 12);
     ctx.restore();
   }
 }

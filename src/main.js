@@ -2,6 +2,7 @@ import { GameLoop } from './engine/GameLoop.js';
 import { GameManager } from './engine/GameManager.js';
 import { InputManager } from './engine/InputManager.js';
 import { Player } from './entities/Player.js';
+import { AlignmentIndicators } from './ui/AlignmentIndicators.js';
 import { LevelCompleteOverlay } from './ui/LevelCompleteOverlay.js';
 import { TutorialOverlay } from './ui/TutorialOverlay.js';
 import { AtmosphericFog } from './world/AtmosphericFog.js';
@@ -51,6 +52,7 @@ let vaultPassage = null;
 let levelObjects = [];
 
 const tutorialOverlay = gameManager.addObject(new TutorialOverlay({ passage: null }));
+const alignmentIndicators = gameManager.addObject(new AlignmentIndicators({ x: 480, y: 72 }));
 
 const levelCompleteOverlay = gameManager.addObject(
   new LevelCompleteOverlay({
@@ -131,6 +133,7 @@ function loadLevel(levelNumber) {
   vaultPassage = gameManager.addObject(new VaultPassage({ x: 900, y: 292, tracks }));
   levelObjects.push(vaultPassage);
   tutorialOverlay.passage = vaultPassage;
+  alignmentIndicators.tracks = tracks;
 }
 
 loadLevel(1);
