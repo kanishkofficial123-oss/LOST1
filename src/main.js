@@ -10,6 +10,7 @@ import { AtmosphericFog } from './world/AtmosphericFog.js';
 import { Checkpoint } from './world/Checkpoint.js';
 import { CryoPipe } from './world/CryoPipe.js';
 import { EmpPulse } from './world/EmpPulse.js';
+import { EnergyReactor } from './world/EnergyReactor.js';
 import { FrostFracture } from './world/FrostFracture.js';
 import { IndustrialMachinery } from './world/IndustrialMachinery.js';
 import { Metronome } from './world/Metronome.js';
@@ -288,6 +289,47 @@ function loadLevel(levelNumber) {
         })
       )
     );
+  }
+
+  if (levelNumber >= 5) {
+    // Level 5: Final Cryogenic Vault with Central Energy Reactor & multi-layer pathways
+    for (const obj of levelObjects) {
+      obj.destroy();
+    }
+    levelObjects = [];
+    tracks = [];
+    timedSwitches = [];
+
+    levelObjects.push(
+      gameManager.addObject(new IndustrialMachinery()),
+      gameManager.addObject(new EnergyReactor())
+    );
+
+    tracks = [
+      gameManager.addObject(new PendulumTrack({ x: 90, y: 125, length: 200, targetX: 175, initialWeightX: 240, tolerance: 5, selected: true })),
+      gameManager.addObject(new PendulumTrack({ x: 380, y: 155, length: 200, targetX: 515, initialWeightX: 410, tolerance: 5 })),
+      gameManager.addObject(new PendulumTrack({ x: 670, y: 125, length: 200, targetX: 785, initialWeightX: 700, tolerance: 5 })),
+    ];
+
+    levelObjects.push(
+      ...tracks,
+      gameManager.addObject(new Platform({ x: 50, y: 345, width: 110 })),
+      gameManager.addObject(new MovingPlatform({ x: 185, y: 295, width: 110, rangeY: 42, pattern: 'sine', track: tracks[0], metronome })),
+      gameManager.addObject(new MovingPlatform({ x: 330, y: 235, width: 115, rangeX: 30, rangeY: 24, pattern: 'circular', track: tracks[1], metronome: lowerMetronome })),
+      gameManager.addObject(new Platform({ x: 475, y: 255, width: 110 })),
+      gameManager.addObject(new Checkpoint({ x: 518, y: 215, player, onActivate: setRespawn })),
+      gameManager.addObject(new MovingPlatform({ x: 620, y: 295, width: 115, rangeY: 44, pattern: 'linear', track: tracks[2], metronome: lowerMetronome })),
+      gameManager.addObject(new MovingPlatform({ x: 760, y: 270, width: 110, rangeY: 36, pattern: 'sine', track: tracks[2], metronome: lowerMetronome })),
+      gameManager.addObject(new FrostFracture({ x: 200, width: 120, player, metronome: lowerMetronome, onHazardHit: respawnPlayer })),
+      gameManager.addObject(new FrostFracture({ x: 420, width: 120, phaseOffset: 1.2, player, metronome: lowerMetronome, onHazardHit: respawnPlayer })),
+      gameManager.addObject(new FrostFracture({ x: 650, width: 120, phaseOffset: 2.4, player, metronome: lowerMetronome, onHazardHit: respawnPlayer }))
+    );
+
+    timedSwitches = [
+      gameManager.addObject(new TimedSwitch({ x: 105, y: 315, metronome, player, onMistimed: resetTimedSwitches })),
+      gameManager.addObject(new TimedSwitch({ x: 530, y: 225, metronome: lowerMetronome, player, onMistimed: resetTimedSwitches })),
+    ];
+    levelObjects.push(...timedSwitches);
   }
 
   const passageX = levelNumber === 4 ? 456 : 900;
