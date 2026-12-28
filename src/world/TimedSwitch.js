@@ -69,7 +69,7 @@ export class TimedSwitch extends GameObject {
 
   _attemptActivate(elapsedTime = 0) {
     const phase = this.metronome.beatPhase;
-    const inBeatWindow = this.metronome.isSynchronized && (phase <= 0.22 || phase >= 0.78);
+    const inBeatWindow = this.metronome.isSynchronized && (phase <= 0.25 || phase >= 0.75);
 
     if (inBeatWindow) {
       this.isActivated = true;

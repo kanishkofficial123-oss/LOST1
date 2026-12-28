@@ -274,9 +274,9 @@ function loadLevel(levelNumber) {
       ...timedSwitches,
       gameManager.addObject(
         new EmpPulse({
-          interval: 7.5,
-          warningWindow: 1.6,
-          lockDuration: 3.0,
+          interval: 8.5,
+          warningWindow: 1.8,
+          lockDuration: 2.5,
           onPulse: (duration) => {
             const recent = timedSwitches
               .filter((sw) => sw.lastActivatedAt >= 0)
