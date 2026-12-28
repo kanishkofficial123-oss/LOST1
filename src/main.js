@@ -12,6 +12,7 @@ import { Metronome } from './world/Metronome.js';
 import { MovingPlatform } from './world/MovingPlatform.js';
 import { PendulumTrack } from './world/PendulumTrack.js';
 import { Platform } from './world/Platform.js';
+import { TimedSwitch } from './world/TimedSwitch.js';
 import { VaultEnvironment } from './world/VaultEnvironment.js';
 import { VaultPassage } from './world/VaultPassage.js';
 
@@ -50,6 +51,13 @@ let selectedTrackIndex = 0;
 let tracks = [];
 let vaultPassage = null;
 let levelObjects = [];
+let timedSwitches = [];
+
+const resetTimedSwitches = () => {
+  for (const sw of timedSwitches) {
+    sw.reset();
+  }
+};
 
 const tutorialOverlay = gameManager.addObject(new TutorialOverlay({ passage: null }));
 const alignmentIndicators = gameManager.addObject(new AlignmentIndicators({ x: 480, y: 72 }));
@@ -70,6 +78,7 @@ function loadLevel(levelNumber) {
   }
   levelObjects = [];
   tracks = [];
+  timedSwitches = [];
   selectedTrackIndex = 0;
 
   player.active = true;
@@ -128,6 +137,12 @@ function loadLevel(levelNumber) {
       gameManager.addObject(new MovingPlatform({ x: 635, y: 310, width: 115, rangeY: 44, pattern: 'linear', speedMultiplier: 1.25, phaseOffset: Math.PI * 0.5, track: tracks[2], metronome })),
       gameManager.addObject(new MovingPlatform({ x: 770, y: 270, width: 110, rangeX: 22, rangeY: 32, pattern: 'sine', speedMultiplier: 1.0, phaseOffset: Math.PI, track: tracks[3], metronome }))
     );
+
+    timedSwitches = [
+      gameManager.addObject(new TimedSwitch({ x: 120, y: 315, metronome, player, onMistimed: resetTimedSwitches })),
+      gameManager.addObject(new TimedSwitch({ x: 552, y: 235, metronome, player, onMistimed: resetTimedSwitches })),
+    ];
+    levelObjects.push(...timedSwitches);
   }
 
   vaultPassage = gameManager.addObject(new VaultPassage({ x: 900, y: 292, tracks }));
