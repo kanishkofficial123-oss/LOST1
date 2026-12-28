@@ -328,7 +328,22 @@ function loadLevel(levelNumber) {
       gameManager.addObject(new MovingPlatform({ x: 760, y: 270, width: 110, rangeY: 36, pattern: 'sine', track: tracks[2], metronome: lowerMetronome, requiresSwitch: timedSwitches[1] })),
       gameManager.addObject(new FrostFracture({ x: 200, width: 120, player, metronome: lowerMetronome, onHazardHit: respawnPlayer })),
       gameManager.addObject(new FrostFracture({ x: 420, width: 120, phaseOffset: 1.2, player, metronome: lowerMetronome, onHazardHit: respawnPlayer })),
-      gameManager.addObject(new FrostFracture({ x: 650, width: 120, phaseOffset: 2.4, player, metronome: lowerMetronome, onHazardHit: respawnPlayer }))
+      gameManager.addObject(new FrostFracture({ x: 650, width: 120, phaseOffset: 2.4, player, metronome: lowerMetronome, onHazardHit: respawnPlayer })),
+      gameManager.addObject(
+        new EmpPulse({
+          interval: 9.0,
+          warningWindow: 2.0,
+          lockDuration: 2.5,
+          onPulse: (duration) => {
+            const recent = timedSwitches
+              .filter((sw) => sw.lastActivatedAt >= 0)
+              .sort((a, b) => b.lastActivatedAt - a.lastActivatedAt)[0];
+            if (recent) {
+              recent.lockByEmp(duration);
+            }
+          },
+        })
+      )
     );
   }
 
