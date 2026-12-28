@@ -21,6 +21,8 @@ export class TimedSwitch extends GameObject {
     this.radius = 16;
     this.isActivated = false;
     this.cooldown = 0;
+    this.empLockTimer = 0;
+    this.lastActivatedAt = -1;
     this.errorFlash = 0;
     this.wheelAngle = 0;
     this.targetAngle = 0;
@@ -35,9 +37,14 @@ export class TimedSwitch extends GameObject {
     this.cooldown = 0.45;
   }
 
+  lockByEmp(duration) {
+    this.empLockTimer = duration;
+  }
+
   update(dt, context) {
     const { input } = context;
     this.cooldown = Math.max(0, this.cooldown - dt);
+    this.empLockTimer = Math.max(0, this.empLockTimer - dt);
     this.errorFlash = Math.max(0, this.errorFlash - dt * 2.5);
     this.wheelAngle += (this.targetAngle - this.wheelAngle) * Math.min(1, 10 * dt);
 
@@ -55,17 +62,18 @@ export class TimedSwitch extends GameObject {
     const clicked = this.isHovered && input.mouse.justPressed;
     const pressedE = this.isPlayerNear && input.wasKeyJustPressed('KeyE');
 
-    if ((clicked || pressedE) && this.cooldown <= 0 && !this.isActivated) {
-      this._attemptActivate();
+    if ((clicked || pressedE) && this.cooldown <= 0 && this.empLockTimer <= 0 && !this.isActivated) {
+      this._attemptActivate(context.elapsedTime);
     }
   }
 
-  _attemptActivate() {
+  _attemptActivate(elapsedTime = 0) {
     const phase = this.metronome.beatPhase;
     const inBeatWindow = this.metronome.isSynchronized && (phase <= 0.22 || phase >= 0.78);
 
     if (inBeatWindow) {
       this.isActivated = true;
+      this.lastActivatedAt = elapsedTime;
       this.targetAngle = Math.PI * 0.75;
       this.cooldown = 0.4;
     } else {
@@ -83,7 +91,10 @@ export class TimedSwitch extends GameObject {
     ctx.save();
     ctx.translate(x, y);
 
-    if (errorFlash > 0.05) {
+    if (this.empLockTimer > 0) {
+      ctx.shadowColor = '#c792ff';
+      ctx.shadowBlur = 16;
+    } else if (errorFlash > 0.05) {
       ctx.shadowColor = '#ff5e6c';
       ctx.shadowBlur = 18 * errorFlash;
     } else if (isActivated) {
@@ -97,11 +108,26 @@ export class TimedSwitch extends GameObject {
     // Valve housing
     ctx.beginPath();
     ctx.arc(0, 0, radius, 0, Math.PI * 2);
-    ctx.fillStyle = errorFlash > 0.1 ? '#4a1822' : isActivated ? '#195448' : '#12293b';
+    ctx.fillStyle =
+      this.empLockTimer > 0
+        ? '#2d1a42'
+        : errorFlash > 0.1
+        ? '#4a1822'
+        : isActivated
+        ? '#195448'
+        : '#12293b';
     ctx.fill();
     ctx.lineWidth = isHovered || isPlayerNear ? 2.5 : 1.5;
     ctx.strokeStyle =
-      errorFlash > 0.1 ? '#ff6b78' : isActivated ? '#6effc8' : isHovered || isPlayerNear ? '#7bf4ff' : '#335d7a';
+      this.empLockTimer > 0
+        ? '#c792ff'
+        : errorFlash > 0.1
+        ? '#ff6b78'
+        : isActivated
+        ? '#6effc8'
+        : isHovered || isPlayerNear
+        ? '#7bf4ff'
+        : '#335d7a';
     ctx.stroke();
 
     // Rotating frost-valve wheel spokes

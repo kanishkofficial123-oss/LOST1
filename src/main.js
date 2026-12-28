@@ -9,6 +9,7 @@ import { TutorialOverlay } from './ui/TutorialOverlay.js';
 import { AtmosphericFog } from './world/AtmosphericFog.js';
 import { Checkpoint } from './world/Checkpoint.js';
 import { CryoPipe } from './world/CryoPipe.js';
+import { EmpPulse } from './world/EmpPulse.js';
 import { FrostFracture } from './world/FrostFracture.js';
 import { IndustrialMachinery } from './world/IndustrialMachinery.js';
 import { Metronome } from './world/Metronome.js';
@@ -269,7 +270,24 @@ function loadLevel(levelNumber) {
       gameManager.addObject(new TimedSwitch({ x: 120, y: 195, metronome, player, onMistimed: resetTimedSwitches })),
       gameManager.addObject(new TimedSwitch({ x: 120, y: 320, metronome: lowerMetronome, player, onMistimed: resetTimedSwitches })),
     ];
-    levelObjects.push(...timedSwitches);
+    levelObjects.push(
+      ...timedSwitches,
+      gameManager.addObject(
+        new EmpPulse({
+          interval: 7.5,
+          warningWindow: 1.6,
+          lockDuration: 3.0,
+          onPulse: (duration) => {
+            const recent = timedSwitches
+              .filter((sw) => sw.lastActivatedAt >= 0)
+              .sort((a, b) => b.lastActivatedAt - a.lastActivatedAt)[0];
+            if (recent) {
+              recent.lockByEmp(duration);
+            }
+          },
+        })
+      )
+    );
   }
 
   vaultPassage = gameManager.addObject(new VaultPassage({ x: 900, y: 292, tracks, switches: timedSwitches }));
