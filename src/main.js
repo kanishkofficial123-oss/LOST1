@@ -8,6 +8,7 @@ import { TutorialOverlay } from './ui/TutorialOverlay.js';
 import { AtmosphericFog } from './world/AtmosphericFog.js';
 import { Checkpoint } from './world/Checkpoint.js';
 import { CryoPipe } from './world/CryoPipe.js';
+import { FrostFracture } from './world/FrostFracture.js';
 import { IndustrialMachinery } from './world/IndustrialMachinery.js';
 import { Metronome } from './world/Metronome.js';
 import { MovingPlatform } from './world/MovingPlatform.js';
@@ -57,6 +58,13 @@ let respawnPoint = { x: 64, y: 364 };
 
 const setRespawn = (x, y) => {
   respawnPoint = { x, y };
+};
+
+const respawnPlayer = () => {
+  player.x = respawnPoint.x;
+  player.y = respawnPoint.y;
+  player.vx = 0;
+  player.vy = 0;
 };
 
 const resetTimedSwitches = () => {
@@ -149,7 +157,12 @@ function loadLevel(levelNumber) {
       gameManager.addObject(new TimedSwitch({ x: 145, y: 315, metronome, player, onMistimed: resetTimedSwitches })),
       gameManager.addObject(new TimedSwitch({ x: 575, y: 235, metronome, player, onMistimed: resetTimedSwitches })),
     ];
-    levelObjects.push(...timedSwitches);
+    levelObjects.push(
+      ...timedSwitches,
+      gameManager.addObject(new FrostFracture({ x: 240, width: 110, phaseOffset: 0, player, onHazardHit: respawnPlayer })),
+      gameManager.addObject(new FrostFracture({ x: 460, width: 110, phaseOffset: 1.5, player, onHazardHit: respawnPlayer })),
+      gameManager.addObject(new FrostFracture({ x: 690, width: 110, phaseOffset: 3.0, player, onHazardHit: respawnPlayer }))
+    );
   }
 
   vaultPassage = gameManager.addObject(new VaultPassage({ x: 900, y: 292, tracks, switches: timedSwitches }));
