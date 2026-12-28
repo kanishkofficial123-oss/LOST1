@@ -120,13 +120,13 @@ function loadLevel(levelNumber) {
       ...tracks,
       // Section 1: Left elevated platforms
       gameManager.addObject(new Platform({ x: 60, y: 345, width: 120 })),
-      gameManager.addObject(new MovingPlatform({ x: 200, y: 295, width: 115, rangeY: 40, track: tracks[0], metronome })),
+      gameManager.addObject(new MovingPlatform({ x: 200, y: 295, width: 115, rangeY: 40, pattern: 'sine', speedMultiplier: 0.9, track: tracks[0], metronome })),
       // Section 2: Center industrial platforms
-      gameManager.addObject(new MovingPlatform({ x: 350, y: 245, width: 120, rangeX: 28, rangeY: 25, track: tracks[1], metronome })),
+      gameManager.addObject(new MovingPlatform({ x: 350, y: 245, width: 120, rangeX: 32, rangeY: 24, pattern: 'circular', speedMultiplier: 1.1, track: tracks[1], metronome })),
       gameManager.addObject(new Platform({ x: 495, y: 265, width: 115 })),
       // Section 3: Right elevated platforms to exit
-      gameManager.addObject(new MovingPlatform({ x: 635, y: 310, width: 115, rangeY: 42, track: tracks[2], metronome })),
-      gameManager.addObject(new MovingPlatform({ x: 770, y: 270, width: 110, rangeY: 32, track: tracks[3], metronome }))
+      gameManager.addObject(new MovingPlatform({ x: 635, y: 310, width: 115, rangeY: 44, pattern: 'linear', speedMultiplier: 1.25, phaseOffset: Math.PI * 0.5, track: tracks[2], metronome })),
+      gameManager.addObject(new MovingPlatform({ x: 770, y: 270, width: 110, rangeX: 22, rangeY: 32, pattern: 'sine', speedMultiplier: 1.0, phaseOffset: Math.PI, track: tracks[3], metronome }))
     );
   }
 

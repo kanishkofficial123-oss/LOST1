@@ -25,6 +25,7 @@ export class Player extends GameObject {
     this.jumpForce = 560;
     this.onGround = false;
     this.wasOnGround = false;
+    this.groundPlatform = null;
 
     // Animation state
     this.facing = 1;
@@ -39,6 +40,12 @@ export class Player extends GameObject {
     if (!input) return;
 
     this.wasOnGround = this.onGround;
+
+    // Carry player with the moving platform they were standing on
+    if (this.groundPlatform && !this.groundPlatform.destroyed) {
+      this.x += this.groundPlatform.dx || 0;
+      this.y += this.groundPlatform.dy || 0;
+    }
 
     // Horizontal input (Arrow keys or WASD)
     const axis = input.getHorizontalAxis();
@@ -96,6 +103,7 @@ export class Player extends GameObject {
     // Move Y and resolve vertical collisions
     this.y += this.vy * dt;
     this.onGround = false;
+    this.groundPlatform = null;
 
     for (const plat of platforms) {
       if (this._overlaps(plat)) {
@@ -103,6 +111,7 @@ export class Player extends GameObject {
           this.y = plat.y - this.height;
           this.vy = 0;
           this.onGround = true;
+          this.groundPlatform = plat;
         } else if (this.vy < 0) {
           this.y = plat.y + plat.height;
           this.vy = 0;
