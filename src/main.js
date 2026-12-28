@@ -290,7 +290,9 @@ function loadLevel(levelNumber) {
     );
   }
 
-  vaultPassage = gameManager.addObject(new VaultPassage({ x: 900, y: 292, tracks, switches: timedSwitches }));
+  const passageX = levelNumber === 4 ? 456 : 900;
+  const passageY = levelNumber === 4 ? 160 : 292;
+  vaultPassage = gameManager.addObject(new VaultPassage({ x: passageX, y: passageY, tracks, switches: timedSwitches }));
   levelObjects.push(vaultPassage);
   tutorialOverlay.passage = vaultPassage;
   alignmentIndicators.tracks = tracks;
