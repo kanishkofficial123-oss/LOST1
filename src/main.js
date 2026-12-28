@@ -159,9 +159,42 @@ function loadLevel(levelNumber) {
     ];
     levelObjects.push(
       ...timedSwitches,
-      gameManager.addObject(new FrostFracture({ x: 240, width: 110, phaseOffset: 0, player, onHazardHit: respawnPlayer })),
-      gameManager.addObject(new FrostFracture({ x: 460, width: 110, phaseOffset: 1.5, player, onHazardHit: respawnPlayer })),
-      gameManager.addObject(new FrostFracture({ x: 690, width: 110, phaseOffset: 3.0, player, onHazardHit: respawnPlayer }))
+      gameManager.addObject(
+        new FrostFracture({
+          x: 240,
+          width: 110,
+          stableDuration: 2.2,
+          warningDuration: 1.3,
+          dangerDuration: 1.2,
+          phaseOffset: 0,
+          player,
+          onHazardHit: respawnPlayer,
+        })
+      ),
+      gameManager.addObject(
+        new FrostFracture({
+          x: 460,
+          width: 110,
+          stableDuration: 2.8,
+          warningDuration: 1.4,
+          dangerDuration: 1.5,
+          phaseOffset: 1.6,
+          player,
+          onHazardHit: respawnPlayer,
+        })
+      ),
+      gameManager.addObject(
+        new FrostFracture({
+          x: 690,
+          width: 110,
+          stableDuration: 1.9,
+          warningDuration: 1.2,
+          dangerDuration: 1.3,
+          phaseOffset: 3.1,
+          player,
+          onHazardHit: respawnPlayer,
+        })
+      )
     );
   }
 

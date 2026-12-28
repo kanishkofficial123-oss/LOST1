@@ -115,6 +115,14 @@ export class FrostFracture extends GameObject {
       ctx.stroke();
     }
 
+    // Warning countdown progress bar
+    if (state === 'warning') {
+      const warningElapsed = this.timer - this.stableDuration;
+      const ratio = Math.max(0, Math.min(1, 1 - warningElapsed / this.warningDuration));
+      ctx.fillStyle = '#ffc46b';
+      ctx.fillRect(x + 2, y - 5, (width - 4) * ratio, 3);
+    }
+
     // Dangerous state: jagged cryo-fissure spikes
     if (state === 'dangerous') {
       ctx.fillStyle = '#ff6b78';
