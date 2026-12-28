@@ -15,6 +15,7 @@ export class FrostFracture extends GameObject {
    * @param {number} [options.dangerDuration=1.4]
    * @param {number} [options.phaseOffset=0]
    * @param {import('../entities/Player.js').Player} options.player
+   * @param {import('./Metronome.js').Metronome} [options.metronome=null]
    * @param {() => void} [options.onHazardHit]
    */
   constructor({
@@ -27,6 +28,7 @@ export class FrostFracture extends GameObject {
     dangerDuration = 1.4,
     phaseOffset = 0,
     player,
+    metronome = null,
     onHazardHit,
   }) {
     super({ x, y, width, height, zIndex: 12 });
@@ -36,19 +38,34 @@ export class FrostFracture extends GameObject {
     this.totalCycle = stableDuration + warningDuration + dangerDuration;
     this.timer = phaseOffset % this.totalCycle;
     this.player = player;
+    this.metronome = metronome;
     this.onHazardHit = onHazardHit;
     this.state = 'stable';
   }
 
   update(dt) {
-    this.timer = (this.timer + dt) % this.totalCycle;
-
-    if (this.timer < this.stableDuration) {
-      this.state = 'stable';
-    } else if (this.timer < this.stableDuration + this.warningDuration) {
-      this.state = 'warning';
+    if (this.metronome && this.metronome.isSynchronized) {
+      // Lock fracture cadence to 4-beat metronome cycle
+      const beatCycle = 4;
+      const beatPos = ((this.metronome.beatCount + this.metronome.beatPhase) % beatCycle);
+      if (beatPos < 2) {
+        this.state = 'stable';
+      } else if (beatPos < 3) {
+        this.state = 'warning';
+      } else {
+        this.state = 'dangerous';
+      }
+      this.timer = (beatPos / beatCycle) * this.totalCycle;
     } else {
-      this.state = 'dangerous';
+      this.timer = (this.timer + dt) % this.totalCycle;
+
+      if (this.timer < this.stableDuration) {
+        this.state = 'stable';
+      } else if (this.timer < this.stableDuration + this.warningDuration) {
+        this.state = 'warning';
+      } else {
+        this.state = 'dangerous';
+      }
     }
 
     if (this.state === 'dangerous' && this.player && this.player.active) {

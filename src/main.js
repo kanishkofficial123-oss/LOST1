@@ -169,6 +169,7 @@ function loadLevel(levelNumber) {
           dangerDuration: 1.2,
           phaseOffset: 0,
           player,
+          metronome,
           onHazardHit: respawnPlayer,
         })
       ),
@@ -181,6 +182,7 @@ function loadLevel(levelNumber) {
           dangerDuration: 1.5,
           phaseOffset: 1.6,
           player,
+          metronome,
           onHazardHit: respawnPlayer,
         })
       ),
@@ -193,6 +195,7 @@ function loadLevel(levelNumber) {
           dangerDuration: 1.3,
           phaseOffset: 3.1,
           player,
+          metronome,
           onHazardHit: respawnPlayer,
         })
       )
