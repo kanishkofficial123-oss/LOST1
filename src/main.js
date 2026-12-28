@@ -4,10 +4,12 @@ import { InputManager } from './engine/InputManager.js';
 import { Player } from './entities/Player.js';
 import { AtmosphericFog } from './world/AtmosphericFog.js';
 import { CryoPipe } from './world/CryoPipe.js';
-import { Platform } from './world/Platform.js';
+import { Metronome } from './world/Metronome.js';
+import { MovingPlatform } from './world/MovingPlatform.js';
 import { PendulumTrack } from './world/PendulumTrack.js';
 import { PuzzleNode } from './world/PuzzleNode.js';
 import { VaultEnvironment } from './world/VaultEnvironment.js';
+import { VaultPassage } from './world/VaultPassage.js';
 
 const canvas = document.getElementById('game-canvas');
 const input = new InputManager(canvas);
@@ -30,15 +32,8 @@ gameManager.addObject(
   new CryoPipe({ x: 832, y: 96, length: 316, thickness: 16, orientation: 'vertical', pulseOffset: 1.8 })
 );
 
-// Platforms for traversal
-gameManager.addObject(new Platform({ x: 180, y: 330, width: 150 }));
-gameManager.addObject(new Platform({ x: 405, y: 265, width: 150 }));
-gameManager.addObject(new Platform({ x: 630, y: 330, width: 150 }));
-
-// Interactive puzzle nodes (mouse hover & click)
-gameManager.addObject(new PuzzleNode({ x: 255, y: 292 }));
-gameManager.addObject(new PuzzleNode({ x: 480, y: 227 }));
-gameManager.addObject(new PuzzleNode({ x: 705, y: 292 }));
+// Metronome timing indicator
+const metronome = gameManager.addObject(new Metronome({ x: 480, y: 36 }));
 
 // Frost-valve metronome pendulum tracks
 const tracks = [
@@ -52,6 +47,14 @@ const tracks = [
     new PendulumTrack({ x: 590, y: 155, length: 220, targetX: 665, initialWeightX: 760 })
   ),
 ];
+
+// Moving platforms synchronized to pendulum tracks & metronome
+gameManager.addObject(new MovingPlatform({ x: 180, y: 330, width: 150, rangeY: 36, track: tracks[0], metronome }));
+gameManager.addObject(new MovingPlatform({ x: 405, y: 265, width: 150, rangeY: 42, track: tracks[1], metronome }));
+gameManager.addObject(new MovingPlatform({ x: 630, y: 330, width: 150, rangeY: 36, track: tracks[2], metronome }));
+
+// Locked vault passage that opens when all weights are aligned
+gameManager.addObject(new VaultPassage({ x: 900, y: 292, tracks }));
 
 let selectedTrackIndex = 0;
 
@@ -68,6 +71,7 @@ const gameLoop = new GameLoop({
       selectedTrackIndex = (selectedTrackIndex + 1) % tracks.length;
       tracks[selectedTrackIndex].selected = true;
     }
+    metronome.isSynchronized = tracks.every((t) => t.isAligned);
     gameManager.update(dt);
   },
   onRender: () => gameManager.render(),
