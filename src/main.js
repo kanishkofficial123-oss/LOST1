@@ -1,11 +1,16 @@
 import { GameLoop } from './engine/GameLoop.js';
 import { GameManager } from './engine/GameManager.js';
+import { InputManager } from './engine/InputManager.js';
+import { Player } from './entities/Player.js';
 import { AtmosphericFog } from './world/AtmosphericFog.js';
 import { CryoPipe } from './world/CryoPipe.js';
+import { Platform } from './world/Platform.js';
+import { PuzzleNode } from './world/PuzzleNode.js';
 import { VaultEnvironment } from './world/VaultEnvironment.js';
 
 const canvas = document.getElementById('game-canvas');
-const gameManager = new GameManager(canvas);
+const input = new InputManager(canvas);
+const gameManager = new GameManager(canvas, input);
 
 // Build frozen cryogenic vault scene
 gameManager.addObject(new VaultEnvironment());
@@ -23,6 +28,19 @@ gameManager.addObject(
 gameManager.addObject(
   new CryoPipe({ x: 832, y: 96, length: 316, thickness: 16, orientation: 'vertical', pulseOffset: 1.8 })
 );
+
+// Platforms for traversal
+gameManager.addObject(new Platform({ x: 180, y: 330, width: 150 }));
+gameManager.addObject(new Platform({ x: 405, y: 265, width: 150 }));
+gameManager.addObject(new Platform({ x: 630, y: 330, width: 150 }));
+
+// Interactive puzzle nodes (mouse hover & click)
+gameManager.addObject(new PuzzleNode({ x: 255, y: 292 }));
+gameManager.addObject(new PuzzleNode({ x: 480, y: 227 }));
+gameManager.addObject(new PuzzleNode({ x: 705, y: 292 }));
+
+// Player character
+gameManager.addObject(new Player({ x: 100, y: 364, floorY: 412 }));
 
 // Atmospheric fog & ice-mist motes
 gameManager.addObject(new AtmosphericFog());

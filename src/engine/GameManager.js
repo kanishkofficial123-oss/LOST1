@@ -4,10 +4,12 @@
 export class GameManager {
   /**
    * @param {HTMLCanvasElement} canvas
+   * @param {import('./InputManager.js').InputManager} [input]
    */
-  constructor(canvas) {
+  constructor(canvas, input = null) {
     this.canvas = canvas;
     this.ctx = canvas.getContext('2d');
+    this.input = input;
     this.width = canvas.width;
     this.height = canvas.height;
 
@@ -54,6 +56,7 @@ export class GameManager {
       height: this.height,
       elapsedTime: this.elapsedTime,
       manager: this,
+      input: this.input,
     };
 
     for (const obj of this.objects) {
@@ -67,6 +70,10 @@ export class GameManager {
       if (this.objects[i].destroyed) {
         this.objects.splice(i, 1);
       }
+    }
+
+    if (this.input) {
+      this.input.endFrame();
     }
   }
 
@@ -87,6 +94,7 @@ export class GameManager {
       height: this.height,
       elapsedTime: this.elapsedTime,
       manager: this,
+      input: this.input,
     };
 
     for (const obj of this.objects) {
