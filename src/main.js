@@ -2,6 +2,8 @@ import { GameLoop } from './engine/GameLoop.js';
 import { GameManager } from './engine/GameManager.js';
 import { InputManager } from './engine/InputManager.js';
 import { Player } from './entities/Player.js';
+import { LevelCompleteOverlay } from './ui/LevelCompleteOverlay.js';
+import { TutorialOverlay } from './ui/TutorialOverlay.js';
 import { AtmosphericFog } from './world/AtmosphericFog.js';
 import { CryoPipe } from './world/CryoPipe.js';
 import { Metronome } from './world/Metronome.js';
@@ -54,12 +56,38 @@ gameManager.addObject(new MovingPlatform({ x: 405, y: 265, width: 150, rangeY: 4
 gameManager.addObject(new MovingPlatform({ x: 630, y: 330, width: 150, rangeY: 36, track: tracks[2], metronome }));
 
 // Locked vault passage that opens when all weights are aligned
-gameManager.addObject(new VaultPassage({ x: 900, y: 292, tracks }));
+const vaultPassage = gameManager.addObject(new VaultPassage({ x: 900, y: 292, tracks }));
 
 let selectedTrackIndex = 0;
 
 // Player character
-gameManager.addObject(new Player({ x: 100, y: 364, floorY: 412 }));
+const player = gameManager.addObject(new Player({ x: 100, y: 364, floorY: 412 }));
+
+// Tutorial & Level Complete UI
+gameManager.addObject(new TutorialOverlay({ passage: vaultPassage }));
+
+let currentLevel = 1;
+const levelCompleteOverlay = gameManager.addObject(
+  new LevelCompleteOverlay({
+    onContinue: () => {
+      currentLevel += 1;
+      levelCompleteOverlay.hide();
+      player.active = true;
+      player.x = 100;
+      player.y = 364;
+      player.vx = 0;
+      player.vy = 0;
+
+      // Reconfigure pendulum targets for Level 2
+      tracks[0].targetX = 215;
+      tracks[0].weightX = 320;
+      tracks[1].targetX = 535;
+      tracks[1].weightX = 410;
+      tracks[2].targetX = 720;
+      tracks[2].weightX = 620;
+    },
+  })
+);
 
 // Atmospheric fog & ice-mist motes
 gameManager.addObject(new AtmosphericFog());
@@ -72,6 +100,18 @@ const gameLoop = new GameLoop({
       tracks[selectedTrackIndex].selected = true;
     }
     metronome.isSynchronized = tracks.every((t) => t.isAligned);
+
+    // Check if player reached the unlocked VaultPassage
+    if (
+      !levelCompleteOverlay.visible &&
+      vaultPassage.isUnlocked &&
+      player.x + player.width > vaultPassage.x + 8 &&
+      player.y + player.height > vaultPassage.y
+    ) {
+      player.active = false;
+      levelCompleteOverlay.show(currentLevel);
+    }
+
     gameManager.update(dt);
   },
   onRender: () => gameManager.render(),
