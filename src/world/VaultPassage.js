@@ -9,16 +9,20 @@ export class VaultPassage extends GameObject {
    * @param {number} [options.x=900]
    * @param {number} [options.y=292]
    * @param {import('./PendulumTrack.js').PendulumTrack[]} options.tracks
+   * @param {import('./TimedSwitch.js').TimedSwitch[]} [options.switches=[]]
    */
-  constructor({ x = 900, y = 292, tracks = [] } = {}) {
+  constructor({ x = 900, y = 292, tracks = [], switches = [] } = {}) {
     super({ x, y, width: 48, height: 120, zIndex: 11 });
     this.tracks = tracks;
+    this.switches = switches;
     this.isUnlocked = false;
     this.openProgress = 0; // 0 = closed, 1 = open
   }
 
   update(dt) {
-    this.isUnlocked = this.tracks.length > 0 && this.tracks.every((t) => t.isAligned);
+    const tracksOk = this.tracks.length > 0 && this.tracks.every((t) => t.isAligned);
+    const switchesOk = this.switches.length === 0 || this.switches.every((s) => s.isActivated);
+    this.isUnlocked = tracksOk && switchesOk;
     const target = this.isUnlocked ? 1 : 0;
     this.openProgress += (target - this.openProgress) * Math.min(1, 5 * dt);
   }

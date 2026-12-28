@@ -6,6 +6,7 @@ import { AlignmentIndicators } from './ui/AlignmentIndicators.js';
 import { LevelCompleteOverlay } from './ui/LevelCompleteOverlay.js';
 import { TutorialOverlay } from './ui/TutorialOverlay.js';
 import { AtmosphericFog } from './world/AtmosphericFog.js';
+import { Checkpoint } from './world/Checkpoint.js';
 import { CryoPipe } from './world/CryoPipe.js';
 import { IndustrialMachinery } from './world/IndustrialMachinery.js';
 import { Metronome } from './world/Metronome.js';
@@ -52,6 +53,11 @@ let tracks = [];
 let vaultPassage = null;
 let levelObjects = [];
 let timedSwitches = [];
+let respawnPoint = { x: 64, y: 364 };
+
+const setRespawn = (x, y) => {
+  respawnPoint = { x, y };
+};
 
 const resetTimedSwitches = () => {
   for (const sw of timedSwitches) {
@@ -82,8 +88,9 @@ function loadLevel(levelNumber) {
   selectedTrackIndex = 0;
 
   player.active = true;
-  player.x = 64;
-  player.y = 364;
+  respawnPoint = { x: 64, y: 364 };
+  player.x = respawnPoint.x;
+  player.y = respawnPoint.y;
   player.vx = 0;
   player.vy = 0;
 
@@ -107,45 +114,45 @@ function loadLevel(levelNumber) {
       gameManager.addObject(new MovingPlatform({ x: 630, y: 330, width: 150, rangeY: 36, track: tracks[2], metronome }))
     );
   } else {
-    // Level 2: Larger frozen industrial vault with 3 platform sections & 4 pendulum tracks
+    // Level 2 & 3: Frozen industrial vault with 3 pendulum weights, timed switches, checkpoints & 3 sections
     levelObjects.push(gameManager.addObject(new IndustrialMachinery()));
 
+    const isLevel3 = levelNumber >= 3;
     tracks = [
       gameManager.addObject(
-        new PendulumTrack({ x: 70, y: 130, length: 190, targetX: 195, initialWeightX: 110, selected: true })
+        new PendulumTrack({ x: 110, y: 140, length: 210, targetX: isLevel3 ? 165 : 235, initialWeightX: 140, selected: true })
       ),
       gameManager.addObject(
-        new PendulumTrack({ x: 280, y: 170, length: 190, targetX: 350, initialWeightX: 420 })
+        new PendulumTrack({ x: 375, y: 175, length: 210, targetX: isLevel3 ? 520 : 455, initialWeightX: 540 })
       ),
       gameManager.addObject(
-        new PendulumTrack({ x: 490, y: 170, length: 190, targetX: 615, initialWeightX: 530 })
-      ),
-      gameManager.addObject(
-        new PendulumTrack({ x: 700, y: 130, length: 190, targetX: 775, initialWeightX: 840 })
+        new PendulumTrack({ x: 640, y: 140, length: 210, targetX: isLevel3 ? 795 : 725, initialWeightX: 675 })
       ),
     ];
 
     levelObjects.push(
       ...tracks,
-      // Section 1: Left elevated platforms
+      // Section 1: Left elevated platforms + Checkpoint 1
       gameManager.addObject(new Platform({ x: 60, y: 345, width: 120 })),
       gameManager.addObject(new MovingPlatform({ x: 200, y: 295, width: 115, rangeY: 40, pattern: 'sine', speedMultiplier: 0.9, track: tracks[0], metronome })),
-      // Section 2: Center industrial platforms
+      gameManager.addObject(new Checkpoint({ x: 108, y: 305, player, onActivate: setRespawn })),
+      // Section 2: Center industrial platforms + Checkpoint 2
       gameManager.addObject(new MovingPlatform({ x: 350, y: 245, width: 120, rangeX: 32, rangeY: 24, pattern: 'circular', speedMultiplier: 1.1, track: tracks[1], metronome })),
       gameManager.addObject(new Platform({ x: 495, y: 265, width: 115 })),
+      gameManager.addObject(new Checkpoint({ x: 540, y: 225, player, onActivate: setRespawn })),
       // Section 3: Right elevated platforms to exit
       gameManager.addObject(new MovingPlatform({ x: 635, y: 310, width: 115, rangeY: 44, pattern: 'linear', speedMultiplier: 1.25, phaseOffset: Math.PI * 0.5, track: tracks[2], metronome })),
-      gameManager.addObject(new MovingPlatform({ x: 770, y: 270, width: 110, rangeX: 22, rangeY: 32, pattern: 'sine', speedMultiplier: 1.0, phaseOffset: Math.PI, track: tracks[3], metronome }))
+      gameManager.addObject(new MovingPlatform({ x: 770, y: 270, width: 110, rangeX: 22, rangeY: 32, pattern: 'sine', speedMultiplier: 1.0, phaseOffset: Math.PI, track: tracks[2], metronome }))
     );
 
     timedSwitches = [
-      gameManager.addObject(new TimedSwitch({ x: 120, y: 315, metronome, player, onMistimed: resetTimedSwitches })),
-      gameManager.addObject(new TimedSwitch({ x: 552, y: 235, metronome, player, onMistimed: resetTimedSwitches })),
+      gameManager.addObject(new TimedSwitch({ x: 145, y: 315, metronome, player, onMistimed: resetTimedSwitches })),
+      gameManager.addObject(new TimedSwitch({ x: 575, y: 235, metronome, player, onMistimed: resetTimedSwitches })),
     ];
     levelObjects.push(...timedSwitches);
   }
 
-  vaultPassage = gameManager.addObject(new VaultPassage({ x: 900, y: 292, tracks }));
+  vaultPassage = gameManager.addObject(new VaultPassage({ x: 900, y: 292, tracks, switches: timedSwitches }));
   levelObjects.push(vaultPassage);
   tutorialOverlay.passage = vaultPassage;
   alignmentIndicators.tracks = tracks;
