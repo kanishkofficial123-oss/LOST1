@@ -6,10 +6,11 @@ import { LevelCompleteOverlay } from './ui/LevelCompleteOverlay.js';
 import { TutorialOverlay } from './ui/TutorialOverlay.js';
 import { AtmosphericFog } from './world/AtmosphericFog.js';
 import { CryoPipe } from './world/CryoPipe.js';
+import { IndustrialMachinery } from './world/IndustrialMachinery.js';
 import { Metronome } from './world/Metronome.js';
 import { MovingPlatform } from './world/MovingPlatform.js';
 import { PendulumTrack } from './world/PendulumTrack.js';
-import { PuzzleNode } from './world/PuzzleNode.js';
+import { Platform } from './world/Platform.js';
 import { VaultEnvironment } from './world/VaultEnvironment.js';
 import { VaultPassage } from './world/VaultPassage.js';
 
@@ -37,60 +38,102 @@ gameManager.addObject(
 // Metronome timing indicator
 const metronome = gameManager.addObject(new Metronome({ x: 480, y: 36 }));
 
-// Frost-valve metronome pendulum tracks
-const tracks = [
-  gameManager.addObject(
-    new PendulumTrack({ x: 150, y: 155, length: 220, targetX: 295, initialWeightX: 190, selected: true })
-  ),
-  gameManager.addObject(
-    new PendulumTrack({ x: 370, y: 195, length: 220, targetX: 480, initialWeightX: 410 })
-  ),
-  gameManager.addObject(
-    new PendulumTrack({ x: 590, y: 155, length: 220, targetX: 665, initialWeightX: 760 })
-  ),
-];
-
-// Moving platforms synchronized to pendulum tracks & metronome
-gameManager.addObject(new MovingPlatform({ x: 180, y: 330, width: 150, rangeY: 36, track: tracks[0], metronome }));
-gameManager.addObject(new MovingPlatform({ x: 405, y: 265, width: 150, rangeY: 42, track: tracks[1], metronome }));
-gameManager.addObject(new MovingPlatform({ x: 630, y: 330, width: 150, rangeY: 36, track: tracks[2], metronome }));
-
-// Locked vault passage that opens when all weights are aligned
-const vaultPassage = gameManager.addObject(new VaultPassage({ x: 900, y: 292, tracks }));
-
-let selectedTrackIndex = 0;
-
 // Player character
 const player = gameManager.addObject(new Player({ x: 100, y: 364, floorY: 412 }));
 
-// Tutorial & Level Complete UI
-gameManager.addObject(new TutorialOverlay({ passage: vaultPassage }));
+// Atmospheric fog & ice-mist motes
+gameManager.addObject(new AtmosphericFog());
 
 let currentLevel = 1;
+let selectedTrackIndex = 0;
+let tracks = [];
+let vaultPassage = null;
+let levelObjects = [];
+
+const tutorialOverlay = gameManager.addObject(new TutorialOverlay({ passage: null }));
+
 const levelCompleteOverlay = gameManager.addObject(
   new LevelCompleteOverlay({
     onContinue: () => {
-      currentLevel += 1;
       levelCompleteOverlay.hide();
-      player.active = true;
-      player.x = 100;
-      player.y = 364;
-      player.vx = 0;
-      player.vy = 0;
-
-      // Reconfigure pendulum targets for Level 2
-      tracks[0].targetX = 215;
-      tracks[0].weightX = 320;
-      tracks[1].targetX = 535;
-      tracks[1].weightX = 410;
-      tracks[2].targetX = 720;
-      tracks[2].weightX = 620;
+      loadLevel(currentLevel + 1);
     },
   })
 );
 
-// Atmospheric fog & ice-mist motes
-gameManager.addObject(new AtmosphericFog());
+function loadLevel(levelNumber) {
+  currentLevel = levelNumber;
+  for (const obj of levelObjects) {
+    obj.destroy();
+  }
+  levelObjects = [];
+  tracks = [];
+  selectedTrackIndex = 0;
+
+  player.active = true;
+  player.x = 64;
+  player.y = 364;
+  player.vx = 0;
+  player.vy = 0;
+
+  if (levelNumber === 1) {
+    tracks = [
+      gameManager.addObject(
+        new PendulumTrack({ x: 150, y: 155, length: 220, targetX: 295, initialWeightX: 190, selected: true })
+      ),
+      gameManager.addObject(
+        new PendulumTrack({ x: 370, y: 195, length: 220, targetX: 480, initialWeightX: 410 })
+      ),
+      gameManager.addObject(
+        new PendulumTrack({ x: 590, y: 155, length: 220, targetX: 665, initialWeightX: 760 })
+      ),
+    ];
+
+    levelObjects.push(
+      ...tracks,
+      gameManager.addObject(new MovingPlatform({ x: 180, y: 330, width: 150, rangeY: 36, track: tracks[0], metronome })),
+      gameManager.addObject(new MovingPlatform({ x: 405, y: 265, width: 150, rangeY: 42, track: tracks[1], metronome })),
+      gameManager.addObject(new MovingPlatform({ x: 630, y: 330, width: 150, rangeY: 36, track: tracks[2], metronome }))
+    );
+  } else {
+    // Level 2: Larger frozen industrial vault with 3 platform sections & 4 pendulum tracks
+    levelObjects.push(gameManager.addObject(new IndustrialMachinery()));
+
+    tracks = [
+      gameManager.addObject(
+        new PendulumTrack({ x: 70, y: 130, length: 190, targetX: 195, initialWeightX: 110, selected: true })
+      ),
+      gameManager.addObject(
+        new PendulumTrack({ x: 280, y: 170, length: 190, targetX: 350, initialWeightX: 420 })
+      ),
+      gameManager.addObject(
+        new PendulumTrack({ x: 490, y: 170, length: 190, targetX: 615, initialWeightX: 530 })
+      ),
+      gameManager.addObject(
+        new PendulumTrack({ x: 700, y: 130, length: 190, targetX: 775, initialWeightX: 840 })
+      ),
+    ];
+
+    levelObjects.push(
+      ...tracks,
+      // Section 1: Left elevated platforms
+      gameManager.addObject(new Platform({ x: 60, y: 345, width: 120 })),
+      gameManager.addObject(new MovingPlatform({ x: 200, y: 295, width: 115, rangeY: 40, track: tracks[0], metronome })),
+      // Section 2: Center industrial platforms
+      gameManager.addObject(new MovingPlatform({ x: 350, y: 245, width: 120, rangeX: 28, rangeY: 25, track: tracks[1], metronome })),
+      gameManager.addObject(new Platform({ x: 495, y: 265, width: 115 })),
+      // Section 3: Right elevated platforms to exit
+      gameManager.addObject(new MovingPlatform({ x: 635, y: 310, width: 115, rangeY: 42, track: tracks[2], metronome })),
+      gameManager.addObject(new MovingPlatform({ x: 770, y: 270, width: 110, rangeY: 32, track: tracks[3], metronome }))
+    );
+  }
+
+  vaultPassage = gameManager.addObject(new VaultPassage({ x: 900, y: 292, tracks }));
+  levelObjects.push(vaultPassage);
+  tutorialOverlay.passage = vaultPassage;
+}
+
+loadLevel(1);
 
 const gameLoop = new GameLoop({
   onUpdate: (dt) => {
