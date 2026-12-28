@@ -5,6 +5,7 @@ import { Player } from './entities/Player.js';
 import { AtmosphericFog } from './world/AtmosphericFog.js';
 import { CryoPipe } from './world/CryoPipe.js';
 import { Platform } from './world/Platform.js';
+import { PendulumTrack } from './world/PendulumTrack.js';
 import { PuzzleNode } from './world/PuzzleNode.js';
 import { VaultEnvironment } from './world/VaultEnvironment.js';
 
@@ -39,6 +40,21 @@ gameManager.addObject(new PuzzleNode({ x: 255, y: 292 }));
 gameManager.addObject(new PuzzleNode({ x: 480, y: 227 }));
 gameManager.addObject(new PuzzleNode({ x: 705, y: 292 }));
 
+// Frost-valve metronome pendulum tracks
+const tracks = [
+  gameManager.addObject(
+    new PendulumTrack({ x: 150, y: 155, length: 220, targetX: 295, initialWeightX: 190, selected: true })
+  ),
+  gameManager.addObject(
+    new PendulumTrack({ x: 370, y: 195, length: 220, targetX: 480, initialWeightX: 410 })
+  ),
+  gameManager.addObject(
+    new PendulumTrack({ x: 590, y: 155, length: 220, targetX: 665, initialWeightX: 760 })
+  ),
+];
+
+let selectedTrackIndex = 0;
+
 // Player character
 gameManager.addObject(new Player({ x: 100, y: 364, floorY: 412 }));
 
@@ -46,7 +62,14 @@ gameManager.addObject(new Player({ x: 100, y: 364, floorY: 412 }));
 gameManager.addObject(new AtmosphericFog());
 
 const gameLoop = new GameLoop({
-  onUpdate: (dt) => gameManager.update(dt),
+  onUpdate: (dt) => {
+    if (input.wasKeyJustPressed('Tab')) {
+      tracks[selectedTrackIndex].selected = false;
+      selectedTrackIndex = (selectedTrackIndex + 1) % tracks.length;
+      tracks[selectedTrackIndex].selected = true;
+    }
+    gameManager.update(dt);
+  },
   onRender: () => gameManager.render(),
 });
 

@@ -8,6 +8,7 @@ export class InputManager {
   constructor(canvas) {
     this.canvas = canvas;
     this.keys = new Set();
+    this.justPressedKeys = new Set();
 
     this.mouse = {
       x: 0,
@@ -42,6 +43,14 @@ export class InputManager {
   }
 
   /**
+   * @param {string} code
+   * @returns {boolean}
+   */
+  wasKeyJustPressed(code) {
+    return this.justPressedKeys.has(code);
+  }
+
+  /**
    * @returns {number} -1 for left, 1 for right, 0 for neutral.
    */
   getHorizontalAxis() {
@@ -58,22 +67,27 @@ export class InputManager {
   }
 
   /**
-   * Reset per-frame edge-triggered mouse flags.
+   * Reset per-frame edge-triggered mouse and keyboard flags.
    */
   endFrame() {
     this.mouse.justPressed = false;
     this.mouse.justReleased = false;
+    this.justPressedKeys.clear();
   }
 
   _onKeyDown(e) {
     if (
       e.code === 'Space' ||
+      e.code === 'Tab' ||
       e.code === 'ArrowUp' ||
       e.code === 'ArrowDown' ||
       e.code === 'ArrowLeft' ||
       e.code === 'ArrowRight'
     ) {
       e.preventDefault();
+    }
+    if (!this.keys.has(e.code)) {
+      this.justPressedKeys.add(e.code);
     }
     this.keys.add(e.code);
   }
