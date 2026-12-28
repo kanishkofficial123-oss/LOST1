@@ -1,10 +1,12 @@
 import { GameLoop } from './engine/GameLoop.js';
 import { GameManager } from './engine/GameManager.js';
 import { InputManager } from './engine/InputManager.js';
+import { SoundManager } from './engine/SoundManager.js';
 import { Player } from './entities/Player.js';
 import { AlignmentIndicators } from './ui/AlignmentIndicators.js';
 import { GameOverOverlay } from './ui/GameOverOverlay.js';
 import { LevelCompleteOverlay } from './ui/LevelCompleteOverlay.js';
+import { MenuOverlay } from './ui/MenuOverlay.js';
 import { TutorialOverlay } from './ui/TutorialOverlay.js';
 import { AtmosphericFog } from './world/AtmosphericFog.js';
 import { Checkpoint } from './world/Checkpoint.js';
@@ -23,6 +25,7 @@ import { VaultPassage } from './world/VaultPassage.js';
 
 const canvas = document.getElementById('game-canvas');
 const input = new InputManager(canvas);
+const sound = new SoundManager();
 const gameManager = new GameManager(canvas, input);
 
 // Build frozen cryogenic vault scene
@@ -95,6 +98,21 @@ const resetTimedSwitches = () => {
 
 const tutorialOverlay = gameManager.addObject(new TutorialOverlay({ passage: null }));
 const alignmentIndicators = gameManager.addObject(new AlignmentIndicators({ x: 480, y: 72 }));
+
+const menuOverlay = gameManager.addObject(
+  new MenuOverlay({
+    onStartLevel: (lvl) => {
+      gameManager.elapsedTime = 0;
+      loadLevel(lvl);
+    },
+    onResume: () => {
+      player.active = true;
+    },
+    onRestart: () => {
+      loadLevel(currentLevel);
+    },
+  })
+);
 
 const levelCompleteOverlay = gameManager.addObject(
   new LevelCompleteOverlay({
@@ -361,9 +379,20 @@ function loadLevel(levelNumber) {
 }
 
 loadLevel(1);
+player.active = false;
 
 const gameLoop = new GameLoop({
   onUpdate: (dt) => {
+    if (input.wasKeyJustPressed('Escape') || input.wasKeyJustPressed('KeyP')) {
+      if (menuOverlay.mode === 'hidden' && !levelCompleteOverlay.visible && !gameOverOverlay.visible) {
+        player.active = false;
+        menuOverlay.showPause();
+      } else if (menuOverlay.mode === 'pause') {
+        menuOverlay.hide();
+        player.active = true;
+      }
+    }
+
     if (input.wasKeyJustPressed('Tab')) {
       tracks[selectedTrackIndex].selected = false;
       selectedTrackIndex = (selectedTrackIndex + 1) % tracks.length;
@@ -384,6 +413,7 @@ const gameLoop = new GameLoop({
       player.y + player.height > vaultPassage.y
     ) {
       player.active = false;
+      sound.playLevelComplete();
       levelCompleteOverlay.show(currentLevel, {
         time: gameManager.elapsedTime,
         lives,
