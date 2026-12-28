@@ -8,17 +8,24 @@ export class LevelCompleteOverlay extends GameObject {
    * @param {object} options
    * @param {() => void} options.onContinue
    */
-  constructor({ onContinue }) {
+  constructor({ onContinue, onRestart }) {
     super({ x: 0, y: 0, width: 960, height: 540, zIndex: 40 });
     this.onContinue = onContinue;
+    this.onRestart = onRestart;
     this.visible = false;
     this.levelNumber = 1;
+    this.isFinalVictory = false;
+    this.stats = { time: 0, lives: 3 };
     this.btnRect = { x: 390, y: 310, width: 180, height: 44 };
     this.btnHovered = false;
   }
 
-  show(levelNumber = 1) {
+  show(levelNumber = 1, stats = null) {
     this.levelNumber = levelNumber;
+    this.isFinalVictory = levelNumber >= 5;
+    if (stats) {
+      this.stats = stats;
+    }
     this.visible = true;
   }
 
@@ -38,7 +45,11 @@ export class LevelCompleteOverlay extends GameObject {
     this.btnHovered = mx >= x && mx <= x + width && my >= y && my <= y + height;
 
     if ((this.btnHovered && input.mouse.justPressed) || input.wasKeyJustPressed('Enter')) {
-      this.onContinue();
+      if (this.isFinalVictory && this.onRestart) {
+        this.onRestart();
+      } else {
+        this.onContinue();
+      }
     }
   }
 
@@ -61,20 +72,32 @@ export class LevelCompleteOverlay extends GameObject {
 
     // Title
     ctx.fillStyle = '#6effc8';
-    ctx.font = 'bold 26px system-ui, sans-serif';
+    ctx.font = 'bold 24px system-ui, sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText(`LEVEL ${this.levelNumber} COMPLETE`, 480, 212);
-
-    // Subtitle
-    ctx.fillStyle = '#d8f3ff';
-    ctx.font = '500 14px system-ui, sans-serif';
     ctx.fillText(
-      `Cryo Metronome Synchronized — Level ${this.levelNumber + 1} Unlocked`,
+      this.isFinalVictory ? 'VICTORY — VAULT RESTORED' : `LEVEL ${this.levelNumber} COMPLETE`,
       480,
-      252
+      206
     );
 
-    // Continue button
+    // Subtitle / Final Stats
+    ctx.fillStyle = '#d8f3ff';
+    ctx.font = '500 14px system-ui, sans-serif';
+    if (this.isFinalVictory) {
+      ctx.fillText(
+        `Time: ${this.stats.time.toFixed(1)}s   •   Lives: ${this.stats.lives}   •   Levels: 5/5`,
+        480,
+        252
+      );
+    } else {
+      ctx.fillText(
+        `Cryo Metronome Synchronized — Level ${this.levelNumber + 1} Unlocked`,
+        480,
+        252
+      );
+    }
+
+    // Continue / Restart button
     const { x, y, width, height } = this.btnRect;
     ctx.fillStyle = this.btnHovered ? '#297a66' : '#195448';
     ctx.beginPath();
@@ -86,7 +109,11 @@ export class LevelCompleteOverlay extends GameObject {
 
     ctx.fillStyle = '#ffffff';
     ctx.font = 'bold 15px system-ui, sans-serif';
-    ctx.fillText('Continue →', x + width / 2, y + 27);
+    ctx.fillText(
+      this.isFinalVictory ? 'Restart Game' : 'Continue →',
+      x + width / 2,
+      y + 27
+    );
     ctx.restore();
   }
 }

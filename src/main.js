@@ -102,6 +102,11 @@ const levelCompleteOverlay = gameManager.addObject(
       levelCompleteOverlay.hide();
       loadLevel(currentLevel + 1);
     },
+    onRestart: () => {
+      levelCompleteOverlay.hide();
+      gameManager.elapsedTime = 0;
+      loadLevel(1);
+    },
   })
 );
 
@@ -379,7 +384,10 @@ const gameLoop = new GameLoop({
       player.y + player.height > vaultPassage.y
     ) {
       player.active = false;
-      levelCompleteOverlay.show(currentLevel);
+      levelCompleteOverlay.show(currentLevel, {
+        time: gameManager.elapsedTime,
+        lives,
+      });
     }
 
     gameManager.update(dt);
