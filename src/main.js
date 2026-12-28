@@ -220,6 +220,48 @@ function loadLevel(levelNumber) {
     );
   }
 
+  if (levelNumber >= 4) {
+    // Level 4: Split-lane cryogenic storage vault (Upper Lane, Lower Lane, Central Control Area)
+    for (const obj of levelObjects) {
+      obj.destroy();
+    }
+    levelObjects = [];
+    tracks = [];
+    timedSwitches = [];
+
+    levelObjects.push(gameManager.addObject(new IndustrialMachinery()));
+
+    tracks = [
+      gameManager.addObject(new PendulumTrack({ x: 90, y: 125, length: 200, targetX: 220, initialWeightX: 130, tolerance: 6, selected: true })),
+      gameManager.addObject(new PendulumTrack({ x: 380, y: 155, length: 200, targetX: 480, initialWeightX: 420, tolerance: 6 })),
+      gameManager.addObject(new PendulumTrack({ x: 670, y: 125, length: 200, targetX: 740, initialWeightX: 820, tolerance: 6 })),
+    ];
+
+    levelObjects.push(
+      ...tracks,
+      // Upper Lane
+      gameManager.addObject(new Platform({ x: 60, y: 225, width: 120 })),
+      gameManager.addObject(new MovingPlatform({ x: 210, y: 220, width: 120, rangeX: 35, rangeY: 16, pattern: 'sine', track: tracks[0], metronome })),
+      // Lower Lane
+      gameManager.addObject(new Platform({ x: 60, y: 350, width: 120 })),
+      gameManager.addObject(new MovingPlatform({ x: 210, y: 345, width: 120, rangeX: 35, rangeY: 18, pattern: 'linear', track: tracks[0], metronome })),
+      // Central Control Area connecting both lanes
+      gameManager.addObject(new Platform({ x: 405, y: 280, width: 150 })),
+      gameManager.addObject(new Checkpoint({ x: 468, y: 240, player, onActivate: setRespawn })),
+      // Right Split-Lane Exit
+      gameManager.addObject(new MovingPlatform({ x: 590, y: 235, width: 115, rangeY: 36, pattern: 'circular', track: tracks[1], metronome })),
+      gameManager.addObject(new MovingPlatform({ x: 740, y: 300, width: 120, rangeY: 40, pattern: 'sine', track: tracks[2], metronome })),
+      gameManager.addObject(new FrostFracture({ x: 230, width: 120, player, metronome, onHazardHit: respawnPlayer })),
+      gameManager.addObject(new FrostFracture({ x: 610, width: 120, phaseOffset: 1.5, player, metronome, onHazardHit: respawnPlayer }))
+    );
+
+    timedSwitches = [
+      gameManager.addObject(new TimedSwitch({ x: 120, y: 195, metronome, player, onMistimed: resetTimedSwitches })),
+      gameManager.addObject(new TimedSwitch({ x: 120, y: 320, metronome, player, onMistimed: resetTimedSwitches })),
+    ];
+    levelObjects.push(...timedSwitches);
+  }
+
   vaultPassage = gameManager.addObject(new VaultPassage({ x: 900, y: 292, tracks, switches: timedSwitches }));
   levelObjects.push(vaultPassage);
   tutorialOverlay.passage = vaultPassage;
