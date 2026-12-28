@@ -31,12 +31,14 @@ export class PendulumTrack extends GameObject {
     this.targetX = this._clamp(targetX);
     this.weightX = this._clamp(initialWeightX ?? this.minX + 30);
     this.tolerance = tolerance;
+    this.nearTolerance = Math.max(tolerance + 8, tolerance * 2.6);
     this.selected = selected;
 
     this.weightRadius = 15;
     this.isDragging = false;
     this.isHovered = false;
     this.isAligned = false;
+    this.isNearAligned = false;
     this.glowPulse = 0;
   }
 
@@ -82,6 +84,7 @@ export class PendulumTrack extends GameObject {
     // Alignment check & gentle magnetic snap when not actively dragging
     const dist = Math.abs(this.weightX - this.targetX);
     this.isAligned = dist <= this.tolerance;
+    this.isNearAligned = !this.isAligned && dist <= this.nearTolerance;
     if (this.isAligned && !this.isDragging) {
       this.weightX += (this.targetX - this.weightX) * Math.min(1, 14 * dt);
     }
@@ -146,6 +149,9 @@ export class PendulumTrack extends GameObject {
     if (isAligned) {
       ctx.shadowColor = '#6effc8';
       ctx.shadowBlur = 20 * pulse;
+    } else if (this.isNearAligned) {
+      ctx.shadowColor = '#ffc46b';
+      ctx.shadowBlur = 15 * pulse;
     } else if (isDragging || isHovered || selected) {
       ctx.shadowColor = '#4ef2ff';
       ctx.shadowBlur = 12;
@@ -153,17 +159,31 @@ export class PendulumTrack extends GameObject {
 
     ctx.beginPath();
     ctx.arc(weightX, bobY, weightRadius, 0, Math.PI * 2);
-    ctx.fillStyle = isAligned ? '#195448' : '#1a3b52';
+    ctx.fillStyle = isAligned ? '#195448' : this.isNearAligned ? '#3b2e1e' : '#1a3b52';
     ctx.fill();
     ctx.lineWidth = selected ? 2.5 : 1.8;
-    ctx.strokeStyle = isAligned ? '#6effc8' : selected ? '#7bf4ff' : '#4aa3c7';
+    ctx.strokeStyle = isAligned
+      ? '#6effc8'
+      : this.isNearAligned
+      ? '#ffc46b'
+      : selected
+      ? '#7bf4ff'
+      : '#ff7b7b';
     ctx.stroke();
 
     // Inner weight core
     ctx.beginPath();
     ctx.arc(weightX, bobY, 5, 0, Math.PI * 2);
-    ctx.fillStyle = isAligned ? '#9effdc' : '#7bf4ff';
+    ctx.fillStyle = isAligned ? '#9effdc' : this.isNearAligned ? '#ffd999' : '#ff7b7b';
     ctx.fill();
+
+    // Directional hint when outside near-alignment zone
+    if (!isAligned && !this.isNearAligned) {
+      ctx.fillStyle = '#ff9aa2';
+      ctx.font = 'bold 10px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(weightX < targetX ? '►' : '◄', weightX, bobY - 22);
+    }
     ctx.restore();
   }
 }

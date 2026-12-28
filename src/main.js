@@ -126,15 +126,16 @@ function loadLevel(levelNumber) {
     levelObjects.push(gameManager.addObject(new IndustrialMachinery()));
 
     const isLevel3 = levelNumber >= 3;
+    const trackTolerance = isLevel3 ? 5 : 10;
     tracks = [
       gameManager.addObject(
-        new PendulumTrack({ x: 110, y: 140, length: 210, targetX: isLevel3 ? 165 : 235, initialWeightX: 140, selected: true })
+        new PendulumTrack({ x: 110, y: 140, length: 210, targetX: isLevel3 ? 165 : 235, initialWeightX: 140, tolerance: trackTolerance, selected: true })
       ),
       gameManager.addObject(
-        new PendulumTrack({ x: 375, y: 175, length: 210, targetX: isLevel3 ? 520 : 455, initialWeightX: 540 })
+        new PendulumTrack({ x: 375, y: 175, length: 210, targetX: isLevel3 ? 520 : 455, initialWeightX: 540, tolerance: trackTolerance })
       ),
       gameManager.addObject(
-        new PendulumTrack({ x: 640, y: 140, length: 210, targetX: isLevel3 ? 795 : 725, initialWeightX: 675 })
+        new PendulumTrack({ x: 640, y: 140, length: 210, targetX: isLevel3 ? 795 : 725, initialWeightX: 675, tolerance: trackTolerance })
       ),
     ];
 
